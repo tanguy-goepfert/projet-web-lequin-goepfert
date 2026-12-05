@@ -1,6 +1,4 @@
 <?php
-// forcer l'affichage des erreurs serveurs
-ini_set('display_errors', 1);
-// inclusion de votre fichier de routes
-include('index.inc.php');
-?>
+// Les erreurs sont enregistrées par Apache plutôt qu'affichées dans les réponses JSON.
+ini_set('display_errors', '0');
+require __DIR__ . '/index.inc.php';

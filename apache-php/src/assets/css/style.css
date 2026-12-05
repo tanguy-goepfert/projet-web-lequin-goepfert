@@ -61,3 +61,46 @@ button:focus-visible {
   height: 500px;
   width: 100%;
 }
+/* Accueil et plateau : mêmes couleurs que le projet initial. */
+[hidden] { display: none !important; }
+.btn { display: inline-block; padding: 1rem 2rem; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; font-weight: bold; }
+.btn:hover { background: var(--accent-fonce); }
+.intro { max-width: 660px; background: #fffdf6; border-radius: 18px; padding: clamp(2rem, 5vw, 4rem); box-shadow: 0 12px 40px #23301f15; }
+.intro p { line-height: 1.65; }
+.accroche { font-size: 1.6rem; font-weight: bold; }
+.surtitre { font-size: .75rem; letter-spacing: .13em; font-weight: bold; color: var(--accent-fonce); }
+.petit { font-size: .8rem; color: #53624d; }
+body.jeu { display: block; padding: 0; text-align: left; }
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem; background: #23301f; color: white; }
+.marque { font-size: 1.5rem; color: white; text-decoration: none; font-weight: bold; }
+.plateau { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); gap: 1rem; padding: 1rem; max-width: 1600px; margin: auto; }
+.panneau, .cartographie { border-radius: 12px; background: #fffdf6; padding: 1.2rem; min-width: 0; }
+.panneau h1 { font-size: 1.7rem; line-height: 1.15; }
+.panneau p { line-height: 1.55; }
+.jeu button { font-size: .9rem; padding: .65rem .85rem; }
+button.secondaire { color: var(--texte); background: #e2e8d8; }
+button.secondaire:hover { background: #cdd9c0; }
+.indice { background: #f4e7ca; border-left: 3px solid var(--accent); padding: .75rem; }
+#message { color: #9a3816; font-weight: bold; }
+#form-code { display: grid; gap: .5rem; }
+#code { font: inherit; padding: .65rem; width: 100%; letter-spacing: .3em; border: 1px solid #7d8b72; border-radius: 5px; }
+.decouverte { background: #e8efdf; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.decouverte h2 { font-size: 1.2rem; margin: .4rem 0; }
+.decouverte img { max-width: 100%; border-radius: 6px; }
+.chiffre { font-weight: bold; color: var(--accent-fonce); }
+.carnet { border-top: 1px solid #d5dacd; padding-top: 1rem; margin-top: 1rem; }
+summary { cursor: pointer; font-weight: bold; }
+#collection { display: grid; gap: .4rem; padding-top: .65rem; font-size: .9rem; }
+button.spot { color: var(--texte); background: #e9ecdf; text-align: left; font-weight: normal; }
+button.spot:hover { background: #d3ddc8; }
+.cartographie { display: flex; flex-direction: column; gap: .65rem; }
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; font-size: .85rem; }
+.couches label { display: block; padding: .3rem; }
+.couches small { display: block; color: #53624d; }
+#map { min-height: 460px; height: min(72vh, 760px); width: 100%; border: 1px solid #c8d0bf; border-radius: 6px; overflow: hidden; }
+.bas-carte { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; font-size: .85rem; }
+#zoom { font-weight: bold; }
+.legende { color: #456c42; margin-left: auto; }
+#message-carte { color: #9a3816; font-size: .85rem; }
+.ol-control button { padding: 0; border-radius: 2px; }
+@media (max-width: 760px) { .plateau { grid-template-columns: 1fr; } .barre { padding: .75rem; } .cartographie { grid-row: 2; } #map { min-height: 350px; height: 55vh; } }

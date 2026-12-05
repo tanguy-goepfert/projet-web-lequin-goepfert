@@ -1,4 +1,70 @@
-# Docker Starter Kit
+# Les Grimpos – Le carnet perdu
+
+## Démarrage rapide (Windows / Docker Desktop)
+
+Ouvrir Docker Desktop, puis un terminal PowerShell dans le dossier contenant `docker-compose.yml`.
+
+```powershell
+docker compose up -d --build web db
+```
+
+Ouvrir **http://localhost:1234** dans le navigateur. Le fond OpenStreetMap et la bibliothèque OpenLayers nécessitent Internet. Les autres services du dépôt restent disponibles mais ne sont pas nécessaires pour jouer.
+
+Si PostgreSQL utilisait déjà un volume Docker, le nouveau script SQL ne sera pas exécuté automatiquement. Après démarrage de la base, lancer :
+
+```powershell
+Get-Content -Raw -Encoding UTF8 .\db\jeu.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d mydb
+```
+
+Si PowerShell utilise un encodage ancien et altère les accents, utiliser cette variante qui transmet le fichier sans conversion :
+
+```powershell
+cmd /c "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d mydb < db\jeu.sql"
+```
+
+La commande est sans suppression de données et peut être relancée. Ne pas utiliser `docker compose down -v` si vous souhaitez conserver les anciennes données.
+
+## Fonctionnement
+
+- Une énigme active à la fois, avec indice facultatif.
+- Explorer la carte. Au zoom 14 ou supérieur (réglable par spot), un mousqueton est révélé uniquement si la zone visible contient le spot actif.
+- Cliquer sur le mousqueton pour obtenir sa fiche et son chiffre secret. Aucun champ de réponse par nom.
+- Après trois découvertes, saisir les trois chiffres du carnet dans leur ordre de découverte. Le dernier cadenas termine la mission.
+- La collection est consultable sur la carte et dans le panneau. La progression est sauvegardée dans la session PHP du navigateur, sans compte utilisateur. Elle ne constitue pas un stockage permanent entre appareils ou après expiration de session.
+
+## Fichiers principaux
+
+| Fichier | Rôle |
+|---|---|
+| `apache-php/src/index.inc.php` | Routes Flight et API JSON |
+| `apache-php/src/jeu.inc.php` | Connexion PostgreSQL, état du jeu et progression |
+| `apache-php/src/views/accueil.php` | Histoire et lancement |
+| `apache-php/src/views/jeu.php` | Interface du jeu |
+| `apache-php/src/assets/js/map.js` | OpenLayers, zoom, clic, couches et appels fetch |
+| `apache-php/src/assets/css/style.css` | Mise en page |
+| `apache-php/src/assets/img/mousqueton.svg` | Objet virtuel |
+| `db/jeu.sql` | Table PostGIS et 9 énigmes de démonstration |
+| `docker-compose.yml` | Initialisation automatique du nouveau SQL sur une base neuve |
+
+## Ajouter des spots
+
+Ajouter des lignes dans `db/jeu.sql` en leur donnant un identifiant unique croissant, puis réexécuter le script. Les énigmes sont proposées dans l’ordre des identifiants. Le jeu calcule automatiquement le total et les groupes de trois. `ON CONFLICT DO NOTHING` évite les doublons ; pour modifier un spot déjà importé, utiliser une requête `UPDATE`. Recommencer une partie après avoir modifié la liste.
+
+Les coordonnées des neuf exemples sont des repères approximatifs de jeu, pas des coordonnées de voies vérifiées. La colonne `photo` est prévue pour accueillir des photographies autorisées mais reste vide dans cette version.
+
+## Couches GeoServer facultatives
+
+Le fond OSM est visible sans GeoServer. Pour activer les couches de régions, départements, communes et cours d’eau, lancer `docker compose up -d geoserver`, publier vos données dans GeoServer puis adapter les quatre noms `data-wms` dans `views/jeu.php` aux noms qualifiés réellement publiés (par exemple `grimpos:cours_d_eau`). Le dépôt initial ne contenait ni les données ni les workspaces GeoServer ; ces couches ne sont donc pas préconfigurées.
+
+## Vérifications et limites
+
+Le lien fourni du cours (`https://ensg_dei.gitlab.io/web-az/principes/www/`) était inaccessible. Le développement reprend donc le dépôt fourni : HTML, CSS, JavaScript, OpenLayers, WMS, PHP, Flight, PostgreSQL/PostGIS et Docker. Les sessions PHP, l’événement de zoom et l’interrogation par emprise devront être comparés au cours exact. Aucune nouvelle bibliothèque applicative n’a été ajoutée.
+
+Syntaxe PHP et JS vérifiée. Le parcours des neuf spots, les codes, les refus de collecte sans révélation et la remise à zéro ont été testés sur les routes Flight avec PostgreSQL simulé. Docker, PostgreSQL/PostGIS réel, les services externes et le rendu navigateur n’ont pas pu être testés ici. Le jeu est destiné à un usage pédagogique ; il ne possède pas de protection anti-triche complète.
+
+---
+
+# Documentation originale Docker Starter Kit
 
 Construit un environnement Docker avec Apache+PHP+Flight, Postgres/PostGIS, pgAdmin, GeoServer.
 
