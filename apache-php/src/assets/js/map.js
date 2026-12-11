@@ -2,12 +2,12 @@
 var map = new ol.Map({
     target: 'map',
     view: new ol.View({
-        center: ol.proj.fromLonLat([2.35, 48.85]),
-        zoom: 12,
+        center: ol.proj.fromLonLat([2.60, 46.49]),
+        zoom: 6,
     }),
 });
 
-// Initialiser la couche
+// Initialiser la couche OSM
 var layer = new ol.layer.Tile({
     source: new ol.source.XYZ({
         url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -19,37 +19,49 @@ var layer = new ol.layer.Tile({
 
 map.addLayer(layer);
 
+// // Ajouter les objets spots à la carte
+// Style créé une seule fois par photo
+function creerStyle(photo) {
+    return new ol.style.Style({
+        image: new ol.style.Icon({
+            src: '/assets/img/' + photo,
+            scale: 0.1,
+            anchor: [0.5, 0.5],
+        }),
+    });
+}
 
-// var monVecLayer = ol.layer.Vector({
-//     source: new ol.source.Vector(),
-//     style: new ol.style.Style({
-//         stroke: new ol.style.Stroke({
-//             color: 'red',
-//             width: 5,
-//         }),
-//     }),
-// });
+var liste_spots = new ol.source.Vector();
+map.addLayer(new ol.layer.Vector({ source: liste_spots }));
 
-// map.addLayer(monVecLayer);
+fetch('/api/objets')
+    .then(response => response.json())
+    .then(spots => {
+        spots.forEach(spot => {
+            var feature = new ol.Feature({
+                geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
+                id: spot.id,
+                nom: spot.nom,
+            });
 
-// var wmsSource = layer.getSource();
+            var style = creerStyle(spot.photo);
 
-// map.on('click', (evt) => {
-//     monVecLayer.getSource().clear();
-//     let viewResolution = map.getView().getResolution();
-//     let url = wmsSource.getFeatureInfoUrl(
-//         evt.coordinate, // la coordonnée cliquée
-//         viewResolution,
-//         'EPSG:3857', // projection par défaut dans OpenLayers
-//         {'INFO_FORMAT': 'application/json'} // format de retour souhaité
-//     );
-//     console.log("ICI", url);
-//     fetch(url)
-//     .then(result => result.json())
-//     .then(r => {
-//         let features = new ol.format.GeoJSON().readFeatures(r)
-//         monVecLayer.getSource().addFeatures(features)
-//     })
-// });
+            // Une fonction de style est rappelée à chaque changement de zoom
+            feature.setStyle(function (feat, resolution) { // Résolution est l'emprise converte par un px sur la carte pour un niveau de zoom
+                var zoom = map.getView().getZoomForResolution(resolution); // Conversion pour travailler en niveau de zoom 
+                console.log(zoom)
+
+                // Si le zoom est trop faible, on retourne null : rien n'est dessiné
+                if (zoom >= spot.zoom_min) {
+                    return style;   // assez zoomé : on affiche l'icône
+                } else {
+                    return null;    // pas assez zoomé : on n'affiche rien
+                }
+            });
+            
+            liste_spots.addFeature(feature);
+        });
+    });
+
 
 

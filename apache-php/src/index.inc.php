@@ -14,6 +14,18 @@ Flight::route('/jeu', function() {
 });
 
 
+Flight::register('db', 'PDO', array(
+    'pgsql:host=db;port=5432;dbname=mydb', 'postgres', 'postgres'
+));
+
+Flight::route('GET /api/objets', function() {
+    $db = Flight::db();
+    $sql = 'SELECT id, nom, titre, zoom_min, photo,
+                   ST_X(geom) AS lon, ST_Y(geom) AS lat
+            FROM spots';
+    $spots = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    Flight::json($spots);
+});
 
 
 Flight::route('/test-db', function () {

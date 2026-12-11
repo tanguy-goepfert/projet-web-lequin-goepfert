@@ -13,7 +13,7 @@
     
 </head>
 <body>
-    <h1>MAP</h1>
+    <h1>MAAAAAAP</h1>
     
     <div id="map" @click="maMethode"></div>
 

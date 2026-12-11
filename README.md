@@ -1,3 +1,22 @@
+Notes : 
+pour lancer le compose yml : docker compose up -d --build
+pour relancer la création de la bdd : docker compose exec -T db psql -U postgres -d mydb < db/jeu.sql
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Docker Starter Kit
 
 Construit un environnement Docker avec Apache+PHP+Flight, Postgres/PostGIS, pgAdmin, GeoServer.
