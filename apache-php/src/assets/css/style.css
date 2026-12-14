@@ -55,11 +55,22 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-/* MAP */
-
-#map {
+/* CONTENEUR */
+#jeu {
+  display: flex;      /* côte à côte */
+  gap: 1rem;
+  width: 100%;        /* nécessaire à cause de align-items: center */
   height: 500px;
-  width: 100%;
+}
+
+/* MAP */
+#map {
+  flex: 5;
   background-color: #fff;
 }
 
+/* INVENTAIRE */
+#inventaire {
+  flex: 1;
+  background-color: #fff;
+}

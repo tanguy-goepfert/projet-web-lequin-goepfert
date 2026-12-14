@@ -42,6 +42,7 @@ fetch('/api/objets')
                 geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
                 id: spot.id,
                 nom: spot.nom,
+                photo: spot.photo,
             });
 
             var style = creerStyle(spot.photo);
@@ -64,4 +65,11 @@ fetch('/api/objets')
     });
 
 
-
+// Détecter l'évenement clic sur la carte.
+map.on('click', (event) => {
+    map.forEachFeatureAtPixel(event.pixel, (feature) => {
+        console.log("clic")
+        // this.recuperer(feature);   // on traite l'objet cliqué
+        // return true;               // on s'arrête au premier objet trouvé
+    });
+});

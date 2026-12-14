@@ -14,8 +14,14 @@
 </head>
 <body>
     <h1>MAAAAAAP</h1>
-    
-    <div id="map" @click="maMethode"></div>
+    <div id="jeu">
+        <!-- Carte -->
+        <div id="map"></div>
+        <!-- Inventaire -->
+        <div id="inventaire">
+            <h2>Inventaire</h2>
+        </div>
+    </div>
 
     <script src="assets/js/map.js"></script>
 </body>
