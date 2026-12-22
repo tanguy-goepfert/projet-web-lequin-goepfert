@@ -12,10 +12,10 @@ function creerStyle(photo) {
 }
 
 Vue.createApp({
-    // Données : inventaire
+    // Données : CARNET DE GRIMPE
     data() {
         return {
-        inventaire: [], // liste des objets récupérés
+        carnet_de_grimpe: [], // liste des objets récupérés
         };
     },
 
@@ -66,12 +66,17 @@ Vue.createApp({
                 .then(response => response.json())
                 .then(spots => {
                     spots.forEach(spot => {
-                        var feature = new ol.Feature({
+                        var feature = new ol.Feature({ // récupération des attributs de la BDD
                             geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
                             id: spot.id,
                             nom: spot.nom,
                             photo: spot.photo,
+                            type_objet: spot.type_objet,
+                            id_bloque: spot.id_bloque,
+                            indice_bloque: spot.indice_bloque,
+                            indice: spot.indice,
                         });
+                        console.log(feature.get('id_bloque'))
                         var style = creerStyle(spot.photo);
                         feature.setStyle((feat, resolution) => {
                             var zoom = this.map.getView().getZoomForResolution(resolution);
@@ -84,14 +89,21 @@ Vue.createApp({
 
         // Action au clic sur un objet récupérable
         recuperer(feature) {
-            // 1. on ajoute l'objet à la liste : Vue met l'inventaire à jour tout seul
-            this.inventaire.push({
-                id: feature.get('id'),
-                nom: feature.get('nom'),
-                photo: feature.get('photo'),
-            });
-            // 2. on le retire de la carte
-            this.liste_spots.removeFeature(feature);
+            // 1. on teste la possibiliter de récupérer
+            console.log(feature.get('id_bloque'))
+            if (feature.get('id_bloque') == '') {
+                console.log('OK')
+                // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
+                this.carnet_de_grimpe.push({
+                    id: feature.get('id'),
+                    nom: feature.get('nom'),
+                    photo: feature.get('photo'),
+                });
+                // 3. on le retire de la carte
+                this.liste_spots.removeFeature(feature);
+            } else {
+                alert(feature.get('indice_bloque'));
+            }
         },
     },
 }).mount('#jeu');

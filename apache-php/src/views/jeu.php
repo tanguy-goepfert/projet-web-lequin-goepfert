@@ -19,12 +19,12 @@
     <div id="jeu">
         <!-- Carte -->
         <div id="map"></div>
-        <!-- Inventaire -->
-        <div id="inventaire">
-            <h2>Inventaire</h2>
-            <p v-if="inventaire.length == 0">Inventaire vide</p>
+        <!-- carnet_de_grimpe -->
+        <div id="carnet_de_grimpe">
+            <h2>Carnet de grimpe</h2>
+            <p v-if="carnet_de_grimpe.length == 0">Carnet de grimpe vide</p>
             <ul>
-                <li v-for="objet in inventaire">
+                <li v-for="objet in carnet_de_grimpe">
                     <img :src="'/assets/images/' + objet.photo" width="40">
                     {{ objet.nom }}
                 </li>
