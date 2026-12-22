@@ -1,23 +1,3 @@
-// Initialiser la map
-var map = new ol.Map({
-    target: 'map',
-    view: new ol.View({
-        center: ol.proj.fromLonLat([2.60, 46.49]),
-        zoom: 6,
-    }),
-});
-
-// Initialiser la couche OSM
-var layer = new ol.layer.Tile({
-    source: new ol.source.XYZ({
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    })
-});
-
-
-map.addLayer(layer);
 
 // // Ajouter les objets spots à la carte
 // Style créé une seule fois par photo
@@ -31,45 +11,87 @@ function creerStyle(photo) {
     });
 }
 
-var liste_spots = new ol.source.Vector();
-map.addLayer(new ol.layer.Vector({ source: liste_spots }));
+Vue.createApp({
+    // Données : inventaire
+    data() {
+        return {
+        inventaire: [], // liste des objets récupérés
+        };
+    },
 
-fetch('/api/objets')
-    .then(response => response.json())
-    .then(spots => {
-        spots.forEach(spot => {
-            var feature = new ol.Feature({
-                geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
-                id: spot.id,
-                nom: spot.nom,
-                photo: spot.photo,
-            });
-
-            var style = creerStyle(spot.photo);
-
-            // Une fonction de style est rappelée à chaque changement de zoom
-            feature.setStyle(function (feat, resolution) { // Résolution est l'emprise converte par un px sur la carte pour un niveau de zoom
-                var zoom = map.getView().getZoomForResolution(resolution); // Conversion pour travailler en niveau de zoom 
-                console.log(zoom)
-
-                // Si le zoom est trop faible, on retourne null : rien n'est dessiné
-                if (zoom >= spot.zoom_min) {
-                    return style;   // assez zoomé : on affiche l'icône
-                } else {
-                    return null;    // pas assez zoomé : on n'affiche rien
-                }
-            });
-            
-            liste_spots.addFeature(feature);
+    // Construction de la page
+    mounted() {
+        // Initialiser la map
+        this.map = new ol.Map({
+            target: 'map',
+            view: new ol.View({
+                center: ol.proj.fromLonLat([2.60, 46.49]),
+                zoom: 6,
+            }),
         });
-    });
 
+        // Initialiser la couche OSM
+        this.layer = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            })
+        });
 
-// Détecter l'évenement clic sur la carte.
-map.on('click', (event) => {
-    map.forEachFeatureAtPixel(event.pixel, (feature) => {
-        console.log("clic")
-        // this.recuperer(feature);   // on traite l'objet cliqué
-        // return true;               // on s'arrête au premier objet trouvé
-    });
-});
+        this.map.addLayer(this.layer);
+
+        // Couche des objets
+        this.liste_spots = new ol.source.Vector();
+        this.map.addLayer(new ol.layer.Vector({ source: this.liste_spots }));
+
+        this.chargerSpots();
+   
+
+        // Clic sur la carte : fonction fléchée pour que "this" reste l'application
+        this.map.on('click', (event) => {
+            this.map.forEachFeatureAtPixel(event.pixel, (feature) => {
+                console.log("Click")
+                this.recuperer(feature);
+                return true;      // on s'arrête au premier objet trouvé
+            });
+        });
+    },
+
+    // Methodes
+    methods: {
+        // Charge les objets depuis l'API et crée les marqueurs
+        chargerSpots() {
+            fetch('/api/objets')
+                .then(response => response.json())
+                .then(spots => {
+                    spots.forEach(spot => {
+                        var feature = new ol.Feature({
+                            geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
+                            id: spot.id,
+                            nom: spot.nom,
+                            photo: spot.photo,
+                        });
+                        var style = creerStyle(spot.photo);
+                        feature.setStyle((feat, resolution) => {
+                            var zoom = this.map.getView().getZoomForResolution(resolution);
+                            return zoom >= spot.zoom_min ? style : null;
+                        });
+                        this.liste_spots.addFeature(feature);
+                    });
+                });
+        },
+
+        // Action au clic sur un objet récupérable
+        recuperer(feature) {
+            // 1. on ajoute l'objet à la liste : Vue met l'inventaire à jour tout seul
+            this.inventaire.push({
+                id: feature.get('id'),
+                nom: feature.get('nom'),
+                photo: feature.get('photo'),
+            });
+            // 2. on le retire de la carte
+            this.liste_spots.removeFeature(feature);
+        },
+    },
+}).mount('#jeu');

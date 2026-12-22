@@ -8,7 +8,9 @@
     <!-- Librairie OpenLayers -->
     <link rel="stylesheet" href="https://unpkg.com/ol/ol.css">
     <script src="https://unpkg.com/ol/dist/ol.js"></script>
-    
+     <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue"></script>
+     <!-- CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
     
 </head>
@@ -20,6 +22,13 @@
         <!-- Inventaire -->
         <div id="inventaire">
             <h2>Inventaire</h2>
+            <p v-if="inventaire.length == 0">Inventaire vide</p>
+            <ul>
+                <li v-for="objet in inventaire">
+                    <img :src="'/assets/images/' + objet.photo" width="40">
+                    {{ objet.nom }}
+                </li>
+            </ul>
         </div>
     </div>
 
