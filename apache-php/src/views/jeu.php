@@ -8,14 +8,29 @@
     <!-- Librairie OpenLayers -->
     <link rel="stylesheet" href="https://unpkg.com/ol/ol.css">
     <script src="https://unpkg.com/ol/dist/ol.js"></script>
-    
+     <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue"></script>
+     <!-- CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
     
 </head>
 <body>
     <h1>MAAAAAAP</h1>
-    
-    <div id="map" @click="maMethode"></div>
+    <div id="jeu">
+        <!-- Carte -->
+        <div id="map"></div>
+        <!-- carnet_de_grimpe -->
+        <div id="carnet_de_grimpe">
+            <h2>Carnet de grimpe</h2>
+            <p v-if="carnet_de_grimpe.length == 0">Carnet de grimpe vide</p>
+            <ul>
+                <li v-for="objet in carnet_de_grimpe">
+                    <img :src="'/assets/images/' + objet.photo" width="40">
+                    {{ objet.nom }}
+                </li>
+            </ul>
+        </div>
+    </div>
 
     <script src="assets/js/map.js"></script>
 </body>

@@ -20,8 +20,8 @@ Flight::register('db', 'PDO', array(
 
 Flight::route('GET /api/objets', function() {
     $db = Flight::db();
-    $sql = 'SELECT id, nom, titre, zoom_min, photo,
-                   ST_X(geom) AS lon, ST_Y(geom) AS lat
+    $sql = 'SELECT id, nom, region, departement, type_escalade, titre, enigme, indice, description, chiffre, zoom_min, photo, type_objet, depart, id_bloque, indice_bloque, ST_X(geom) AS lon, ST_Y(geom) AS lat
+                   
             FROM spots';
     $spots = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     Flight::json($spots);
