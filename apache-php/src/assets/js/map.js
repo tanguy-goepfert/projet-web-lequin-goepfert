@@ -86,12 +86,19 @@ Vue.createApp({
                     });
                 });
         },
+        // Vérifie si l'objet nécessaire est dans le carnet de grimpe
+        debloquerObjet(feature) {
+            var id_bloque = feature.get('id_bloque');
 
+            return this.carnet_de_grimpe.some(objet =>
+                String(objet.id) === String(id_bloque)
+            );
+        },
         // Action au clic sur un objet récupérable
         recuperer(feature) {
             // 1. on teste la possibiliter de récupérer
             console.log(feature.get('id_bloque'))
-            if (feature.get('id_bloque') == '') {
+            if (feature.get('id_bloque') == '' || this.debloquerObjet(feature)) {
                 console.log('OK')
                 // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
                 this.carnet_de_grimpe.push({
