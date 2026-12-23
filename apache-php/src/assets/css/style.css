@@ -63,14 +63,38 @@ button:focus-visible {
   height: 500px;
 }
 
+
+
+/* CARNET DE GRIMPE */
+#panneau {
+  flex: 1;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+#indications {
+  flex: 1;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 5%;
+}
+
+#carnet_de_grimpe {
+  flex: 2;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 5%;
+}
+
 /* MAP */
 #map {
   flex: 5;
   background-color: #fff;
 }
 
-/* CARNET DE GRIMPE */
-#carnet_de_grimpe {
-  flex: 1;
-  background-color: #fff;
+#panneau p {
+  text-align: justify;
 }

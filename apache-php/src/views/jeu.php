@@ -17,19 +17,26 @@
 <body>
     <h1>MAAAAAAP</h1>
     <div id="jeu">
+        <!-- Panneau d'indications -->
+        <div id="panneau">
+            <div id="indications">
+                <h2>Indications</h2>
+            </div>
+            <!-- carnet_de_grimpe -->
+            <div id="carnet_de_grimpe">
+                <h2>Carnet de grimpe</h2>
+                <p v-if="carnet_de_grimpe.length == 0">Aucun spot découvert pour le moment.</p>
+                <ul>
+                    <li v-for="objet in carnet_de_grimpe">
+                        <img :src="'/assets/images/' + objet.photo" width="40">
+                        {{ objet.nom }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
         <!-- Carte -->
         <div id="map"></div>
-        <!-- carnet_de_grimpe -->
-        <div id="carnet_de_grimpe">
-            <h2>Carnet de grimpe</h2>
-            <p v-if="carnet_de_grimpe.length == 0">Carnet de grimpe vide</p>
-            <ul>
-                <li v-for="objet in carnet_de_grimpe">
-                    <img :src="'/assets/images/' + objet.photo" width="40">
-                    {{ objet.nom }}
-                </li>
-            </ul>
-        </div>
     </div>
 
     <script src="assets/js/map.js"></script>
