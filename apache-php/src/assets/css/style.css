@@ -55,15 +55,9 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-/* Plateau */
-#jeu {
-  display: flex;      /* côte à côte */
-  gap: 1rem;
-  width: 100%;        /* nécessaire à cause de align-items: center */
-  height: 500px;
-}
 /* Header */
 .barre { 
+  width: 100%;
   display: flex; 
   align-items: center; 
   justify-content: space-between; 
@@ -72,6 +66,14 @@ button:focus-visible {
   background: #23301f; 
   color: white; 
 }
+/* Plateau */
+#jeu {
+  display: flex;      /* côte à côte */
+  gap: 1rem;
+  width: 100%;        /* nécessaire à cause de align-items: center */
+  height: 500px;
+}
+
 
 
 /* CARNET DE GRIMPE */
