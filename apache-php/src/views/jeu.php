@@ -15,7 +15,8 @@
     
 </head>
 <body>
-    <h1>MAAAAAAP</h1>
+    <header class="barre"><a href="/" class="marque">Les Grimpos</a><span id="progression">Chargement…</span><button id="reset" class="secondaire">Recommencer</button></header>
+    
     <div id="jeu">
         <!-- Panneau d'indications -->
         <div id="panneau">
