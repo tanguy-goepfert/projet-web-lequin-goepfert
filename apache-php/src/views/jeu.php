@@ -25,6 +25,13 @@
         <div id="panneau">
             <div id="indications">
                 <h2>Indications</h2>
+                <div v-if="indication">
+                    <h3>{{ indication.titre }}</h3>
+                    <p>{{ indication.enigme }}</p>
+                    <p>{{ indication.indice }}</p>
+                </div>
+                <p v-else>Aucune indication</p>
+                
             </div>
             <!-- carnet_de_grimpe -->
             <div id="carnet_de_grimpe">

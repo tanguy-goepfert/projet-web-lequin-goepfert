@@ -15,7 +15,8 @@ Vue.createApp({
     // Données : CARNET DE GRIMPE
     data() {
         return {
-        carnet_de_grimpe: [], // liste des objets récupérés
+            indication: null,
+            carnet_de_grimpe: [], // liste des objets récupérés
         };
     },
 
@@ -42,13 +43,10 @@ Vue.createApp({
         this.map.addLayer(this.layer);
 
         // Couche des objets
-        this.liste_objects = new ol.source.Vector();
-        this.map.addLayer(new ol.layer.Vector({ source: this.liste_objects }));
+        this.couche_objets = new ol.source.Vector();
+        this.map.addLayer(new ol.layer.Vector({ source: this.couche_objets }));
 
         this.chargerObjects();
-
-        // Afficher les indications du premier objet
-   
 
         // Clic sur la carte : fonction fléchée pour que "this" reste l'application
         this.map.on('click', (event) => {
@@ -67,27 +65,41 @@ Vue.createApp({
             fetch('/api/objets')
                 .then(response => response.json())
                 .then(objects => {
-                    objects.forEach(spot => {
+                    objects.forEach(object => {
                         var feature = new ol.Feature({ // récupération des attributs de la BDD
-                            geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
-                            id: spot.id,
-                            nom: spot.nom,
-                            photo: spot.photo,
-                            type_objet: spot.type_objet,
-                            id_bloque: spot.id_bloque,
-                            indice_bloque: spot.indice_bloque,
-                            indice: spot.indice,
+                            geometry: new ol.geom.Point(ol.proj.fromLonLat([object.lon, object.lat])),
+                            id: object.id,
+                            nom: object.nom,
+                            photo: object.photo,
+                            type_objet: object.type_objet,
+                            id_bloque: object.id_bloque,
+                            indice_bloque: object.indice_bloque,
+                            indice: object.indice,
                         });
                         console.log(feature.get('id_bloque'))
-                        var style = creerStyle(spot.photo);
+                        var style = creerStyle(object.photo);
                         feature.setStyle((feat, resolution) => {
                             var zoom = this.map.getView().getZoomForResolution(resolution);
-                            return zoom >= spot.zoom_min ? style : null;
+                            return zoom >= object.zoom_min ? style : null;
                         });
-                        this.liste_objects.addFeature(feature);
+                        this.couche_objets.addFeature(feature);
                     });
+                    // Afficher les indications du premier objet
+                    console.log('LA',objects[0].id)
+                    this.afficheIndications(objects[0].id);
                 });
         },
+
+        // Affiche indications
+        afficheIndications(id) {
+            fetch('/api/objets?id=' + id)
+                .then(response => response.json())
+                .then(object => {
+                    this.indication = object;
+                });
+
+        },
+
         // Vérifie si l'objet nécessaire est dans le carnet de grimpe
         debloquerObjet(feature) {
             var id_bloque = feature.get('id_bloque');
@@ -96,28 +108,26 @@ Vue.createApp({
                 String(objet.id) === String(id_bloque)
             );
         },
+
         // Action au clic sur un objet récupérable
         recuperer(feature) {
+            console.log('Récuperer')
+            id = feature.get('id_bloque');
             // 1. on teste la possibiliter de récupérer
-            var list_id = feature.get('id_bloque')
-            console.log(list_id)
-            for (const id of list_id) {
-                console.log('ici',id)
-                if (id == '' || this.debloquerObjet(feature)) {
-                    console.log('OK')
-                    // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
-                    this.carnet_de_grimpe.push({
-                        id: feature.get('id'),
-                        nom: feature.get('nom'),
-                        photo: feature.get('photo'),
-                    });
-                    // 3. on le retire de la carte
-                    this.liste_objects.removeFeature(feature);
-                } else {
-                    alert(feature.get('indice_bloque'));
-                }
+            console.log('ici',id)
+            if (id == '' || this.debloquerObjet(feature)) {
+                console.log('OK')
+                // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
+                this.carnet_de_grimpe.push({
+                    id: feature.get('id'),
+                    nom: feature.get('nom'),
+                    photo: feature.get('photo'),
+                });
+                // 3. on le retire de la carte
+                this.couche_objets.removeFeature(feature);
+            } else {
+                alert(feature.get('indice_bloque'));
             }
-            
         },
     },
 }).mount('#jeu');
