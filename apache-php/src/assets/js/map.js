@@ -1,5 +1,5 @@
 
-// // Ajouter les objets spots à la carte
+// // Ajouter les objets objects à la carte
 // Style créé une seule fois par photo
 function creerStyle(photo) {
     return new ol.style.Style({
@@ -42,10 +42,12 @@ Vue.createApp({
         this.map.addLayer(this.layer);
 
         // Couche des objets
-        this.liste_spots = new ol.source.Vector();
-        this.map.addLayer(new ol.layer.Vector({ source: this.liste_spots }));
+        this.liste_objects = new ol.source.Vector();
+        this.map.addLayer(new ol.layer.Vector({ source: this.liste_objects }));
 
-        this.chargerSpots();
+        this.chargerObjects();
+
+        // Afficher les indications du premier objet
    
 
         // Clic sur la carte : fonction fléchée pour que "this" reste l'application
@@ -61,11 +63,11 @@ Vue.createApp({
     // Methodes
     methods: {
         // Charge les objets depuis l'API et crée les marqueurs
-        chargerSpots() {
+        chargerObjects() {
             fetch('/api/objets')
                 .then(response => response.json())
-                .then(spots => {
-                    spots.forEach(spot => {
+                .then(objects => {
+                    objects.forEach(spot => {
                         var feature = new ol.Feature({ // récupération des attributs de la BDD
                             geometry: new ol.geom.Point(ol.proj.fromLonLat([spot.lon, spot.lat])),
                             id: spot.id,
@@ -82,7 +84,7 @@ Vue.createApp({
                             var zoom = this.map.getView().getZoomForResolution(resolution);
                             return zoom >= spot.zoom_min ? style : null;
                         });
-                        this.liste_spots.addFeature(feature);
+                        this.liste_objects.addFeature(feature);
                     });
                 });
         },
@@ -97,20 +99,25 @@ Vue.createApp({
         // Action au clic sur un objet récupérable
         recuperer(feature) {
             // 1. on teste la possibiliter de récupérer
-            console.log(feature.get('id_bloque'))
-            if (feature.get('id_bloque') == '' || this.debloquerObjet(feature)) {
-                console.log('OK')
-                // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
-                this.carnet_de_grimpe.push({
-                    id: feature.get('id'),
-                    nom: feature.get('nom'),
-                    photo: feature.get('photo'),
-                });
-                // 3. on le retire de la carte
-                this.liste_spots.removeFeature(feature);
-            } else {
-                alert(feature.get('indice_bloque'));
+            var list_id = feature.get('id_bloque')
+            console.log(list_id)
+            for (const id of list_id) {
+                console.log('ici',id)
+                if (id == '' || this.debloquerObjet(feature)) {
+                    console.log('OK')
+                    // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
+                    this.carnet_de_grimpe.push({
+                        id: feature.get('id'),
+                        nom: feature.get('nom'),
+                        photo: feature.get('photo'),
+                    });
+                    // 3. on le retire de la carte
+                    this.liste_objects.removeFeature(feature);
+                } else {
+                    alert(feature.get('indice_bloque'));
+                }
             }
+            
         },
     },
 }).mount('#jeu');

@@ -109,3 +109,10 @@ button:focus-visible {
 #panneau p {
   text-align: justify;
 }
+
+.marque { 
+  font-size: 1.5rem; 
+  color: white; 
+  text-decoration: none; 
+  font-weight: bold; 
+}
