@@ -55,12 +55,49 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-/* CONTENEUR */
+/* Header */
+.barre { 
+  width: 100%;
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 1rem; 
+  padding: 1rem 2rem; 
+  background: #23301f; 
+  color: white; 
+}
+/* Plateau */
 #jeu {
   display: flex;      /* côte à côte */
   gap: 1rem;
   width: 100%;        /* nécessaire à cause de align-items: center */
   height: 500px;
+}
+
+
+
+/* CARNET DE GRIMPE */
+#panneau {
+  flex: 1;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+#indications {
+  flex: 1;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 5%;
+}
+
+#carnet_de_grimpe {
+  flex: 2;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 5%;
 }
 
 /* MAP */
@@ -69,8 +106,13 @@ button:focus-visible {
   background-color: #fff;
 }
 
-/* CARNET DE GRIMPE */
-#carnet_de_grimpe {
-  flex: 1;
-  background-color: #fff;
+#panneau p {
+  text-align: justify;
+}
+
+.marque { 
+  font-size: 1.5rem; 
+  color: white; 
+  text-decoration: none; 
+  font-weight: bold; 
 }

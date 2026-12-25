@@ -20,13 +20,28 @@ Flight::register('db', 'PDO', array(
 
 Flight::route('GET /api/objets', function() {
     $db = Flight::db();
-    $sql = 'SELECT id, nom, region, departement, type_escalade, titre, enigme, indice, description, chiffre, zoom_min, photo, type_objet, depart, id_bloque, indice_bloque, ST_X(geom) AS lon, ST_Y(geom) AS lat
-                   
-            FROM spots';
-    $spots = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-    Flight::json($spots);
-});
+    $id = Flight::request()->query['id'];   // null si l'URL n'a pas de ?id=
+    $colonnes = 'id, nom, region, departement, type_escalade, titre, enigme, indice,
+                 description, chiffre, zoom_min, photo, type_objet, depart,
+                 id_bloque, indice_bloque, id_suivant, ST_X(geom) AS lon, ST_Y(geom) AS lat';
 
+    if ($id === null) {
+        // Pas d'id : on renvoie la liste complète
+        $objets = $db->query("SELECT $colonnes FROM objects")->fetchAll(PDO::FETCH_ASSOC);
+        Flight::json($objets);
+    } else {
+        // Un id : on renvoie un seul objet
+        $stmt = $db->prepare("SELECT $colonnes FROM objects WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $objet = $stmt->fetch(PDO::FETCH_ASSOC); 
+
+        if ($objet === false) {
+            Flight::json(['erreur' => 'Objet introuvable'], 404);
+        } else {
+            Flight::json($objet);
+        }
+    }
+});
 
 Flight::route('/test-db', function () {
     $host = 'db';
