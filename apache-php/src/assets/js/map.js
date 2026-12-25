@@ -116,9 +116,9 @@ Vue.createApp({
             id = feature.get('id_bloque');
             // 1. on teste la possibiliter de récupérer
             console.log('ici',id)
-            if (id == '' || this.debloquerObjet(feature)) {
+            if ((id == '' || this.debloquerObjet(feature)) && feature.get('type_objet') != 'bloque_code') {
                 console.log('OK')
-                // 2. on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
+                // 2.1 on ajoute l'objet à la liste : Vue met l'carnet_de_grimpe à jour tout seul
                 this.carnet_de_grimpe.push({
                     id: feature.get('id'),
                     nom: feature.get('nom'),
@@ -126,6 +126,20 @@ Vue.createApp({
                 });
                 // 3. on le retire de la carte
                 this.couche_objets.removeFeature(feature);
+                // 4. on actualise le panneau indications
+                console.log('ICI', feature.get('id_suivant'))
+                this.afficheIndications(feature.get('id_suivant'))
+            // si l'objet est un code :
+            } else if (feature.get('type_objet') == 'bloque_code') {
+                alert(feature.get('indice_bloque'));
+                // 2.2. on propose la saisie d'un code
+                console.log('Code')
+                // 3.  si le code est bon : on le retire de la carte
+                if (True){
+                    this.couche_objets.removeFeature(feature)
+                } else {
+                alert(feature.get("Le code n'est pas bon."));
+                };
                 // 4. on actualise le panneau indications
                 console.log('ICI', feature.get('id_suivant'))
                 this.afficheIndications(feature.get('id_suivant'))
