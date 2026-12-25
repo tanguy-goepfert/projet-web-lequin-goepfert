@@ -23,7 +23,7 @@ Flight::route('GET /api/objets', function() {
     $id = Flight::request()->query['id'];   // null si l'URL n'a pas de ?id=
     $colonnes = 'id, nom, region, departement, type_escalade, titre, enigme, indice,
                  description, chiffre, zoom_min, photo, type_objet, depart,
-                 id_bloque, indice_bloque, ST_X(geom) AS lon, ST_Y(geom) AS lat';
+                 id_bloque, indice_bloque, id_suivant, ST_X(geom) AS lon, ST_Y(geom) AS lat';
 
     if ($id === null) {
         // Pas d'id : on renvoie la liste complète

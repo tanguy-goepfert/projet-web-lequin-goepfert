@@ -75,6 +75,7 @@ Vue.createApp({
                             id_bloque: object.id_bloque,
                             indice_bloque: object.indice_bloque,
                             indice: object.indice,
+                            id_suivant: object.id_suivant
                         });
                         console.log(feature.get('id_bloque'))
                         var style = creerStyle(object.photo);
@@ -111,7 +112,7 @@ Vue.createApp({
 
         // Action au clic sur un objet récupérable
         recuperer(feature) {
-            console.log('Récuperer')
+            console.log('Récuperer :', feature)
             id = feature.get('id_bloque');
             // 1. on teste la possibiliter de récupérer
             console.log('ici',id)
@@ -125,6 +126,9 @@ Vue.createApp({
                 });
                 // 3. on le retire de la carte
                 this.couche_objets.removeFeature(feature);
+                // 4. on actualise le panneau indications
+                console.log('ICI', feature.get('id_suivant'))
+                this.afficheIndications(feature.get('id_suivant'))
             } else {
                 alert(feature.get('indice_bloque'));
             }
