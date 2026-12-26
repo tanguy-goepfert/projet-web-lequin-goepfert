@@ -116,3 +116,43 @@ button:focus-visible {
   text-decoration: none; 
   font-weight: bold; 
 }
+
+/* SAISIE DU CODE */
+.saisie-code {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--fond);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.saisie-code h3 {
+  margin: 0 0 .75rem;
+  font-size: 1rem;
+  color: var(--texte);
+}
+
+.saisie-code input {
+  width: 100%;
+  max-width: 10rem;
+  padding: .6rem;
+  font: inherit;
+  font-size: 1.5rem;
+  text-align: center;
+  letter-spacing: .5rem;          /* espace les chiffres comme un digicode */
+  color: var(--texte);
+  background: #fff;
+  border: 2px solid var(--texte);
+  border-radius: 8px;
+}
+
+.saisie-code input::placeholder {
+  color: #9aa394;
+}
+
+.saisie-code input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(209, 88, 31, 0.3);
+}

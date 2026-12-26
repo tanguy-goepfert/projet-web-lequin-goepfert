@@ -31,6 +31,11 @@
                     <p>{{ indication.indice }}</p>
                 </div>
                 <p v-else>Aucune indication</p>
+
+                <div v-if="code" class="saisie-code">
+                    <h3>Entrer le code de la carte bleu :</h3>
+                    <input type="password" name="password">
+                </div>
                 
             </div>
             <!-- carnet_de_grimpe -->
