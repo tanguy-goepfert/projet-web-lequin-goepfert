@@ -1,9 +1,7 @@
-/* style.css : page d'accueil "Les grimpos" */
-
 :root {
   --fond: #e9ecdf;
-  --fond-clair:  #f4f5ef;   /* plus claire (clarté 95 %) */
-  --fond-fonce:  #d3d9bf;   /* plus foncée (clarté 80 %) */
+  --fond-clair:  #f4f5ef;   
+  --fond-fonce:  #d3d9bf;   
   --texte: #23301f;
   --accent: #d1581f;
   --accent-fonce: #a8430f;
@@ -19,8 +17,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;   /* le contenu commence en haut */
-  gap: 0;                        /* pas d'espace entre barre et jeu */
+  justify-content: flex-start;   
+  gap: 0;                        
   padding: 0;                    
   background: var(--fond);
   color: var(--texte);
@@ -69,18 +67,15 @@ button:focus-visible {
   color: white;
 }
 
-/* Plateau */
-/* Parent N*/
 #plateau {
-  width: 100%;              /* le body centre ses enfants : sans ça, #plateau se réduit à son contenu */
+  width: 100%;
   flex: 1; min-height: 0;
 }
 
-/* Enfant N */
 #jeu {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
-  grid-template-rows: 500px 300px;          /* carte : 500px, illustration : 300px */
+  grid-template-rows: 500px 300px;          
   grid-template-areas:
     "panneau map carnet"
     "panneau illustration carnet";
@@ -91,7 +86,6 @@ button:focus-visible {
   grid-template-rows: 1fr 300px;
 }
 
-/* Illustration du dernier spot découvert */
 #illustration {
   grid-area: illustration;
 
@@ -106,7 +100,7 @@ button:focus-visible {
   border-radius: 12px;
 }
 
-/* Image du spot */
+
 #illustration img {
   width: 40%;
   height: 100%;
@@ -116,7 +110,7 @@ button:focus-visible {
   border-radius: 8px;
 }
 
-/* Informations du spot */
+
 #infos_illustration {
   flex: 1;
   display: flex;
@@ -126,19 +120,19 @@ button:focus-visible {
   padding: 1rem;
 }
 
-/* Nom du spot */
+
 #infos_illustration h2 {
   margin-top: 0;
   color: var(--accent-fonce);
 }
 
-/* Description */
+
 #infos_illustration p {
   line-height: 1.5;
   text-align: justify;
 }
 
-/* Enfants N-1*/
+
 #panneau {
   flex: 1;
   background-color: #fff;
@@ -163,10 +157,10 @@ button:focus-visible {
   grid-area: carnet;
 }
 
-/* Petits enfants */
+
 #jeu > * {
   border-radius: 12px;
-  overflow: hidden;      /* coupe le contenu qui dépasse des coins arrondis */
+  overflow: hidden;      
 }
 
 #carnet_de_grimpe > * {
@@ -198,21 +192,21 @@ button:focus-visible {
 
 #illustration img {
   display: block;
-  height: 100%;             /* toute la hauteur du parent */
-  width: auto;              /* la largeur se calcule d'après le ratio de la photo */
-  max-width: 100%;          /* ne dépasse jamais la largeur du bloc */
-  object-fit: contain;      /* si max-width coupe la largeur, la photo reste entière */
+  height: 100%;             
+  width: auto;              
+  max-width: 100%;          
+  object-fit: contain;      
 }
 
-/* SAISIE DU CODE */
+
 .saisie-code {
   margin-top: 1rem;
-  padding: .75rem;                    /* moins de marge interne */
+  padding: .75rem;          
   background: var(--fond);
   border-left: 5px solid var(--accent);
   border-radius: 8px;
   text-align: center;
-  min-width: 0;                       /* autorise l'encart à rétrécir */
+  min-width: 0;                       
 }
 
 .saisie-code h3 {
@@ -222,13 +216,13 @@ button:focus-visible {
 }
 
 .saisie-code input {
-  width: 100%;                        /* suit la largeur de l'encart */
+  width: 100%;                        
   min-width: 0;
   padding: .4rem;
   font: inherit;
-  font-size: 1.1rem;                  /* plus petit */
+  font-size: 1.1rem;                  
   text-align: center;
-  letter-spacing: .3rem;              /* chiffres moins espacés */
+  letter-spacing: .3rem;              
   color: var(--texte);
   background: #fff;
   border: 2px solid var(--texte);
@@ -253,32 +247,24 @@ button:focus-visible {
 }
 
 
-/* ======================================== */
-/* BARRE DE PROGRESSION             */
-/* ======================================== */
 
-/* Conteneur de la barre de progression */
 .progression {
   padding: 1rem;
   border-bottom: 1px solid var(--fond);
 }
 
-/* Titre de la progression */
 .progression h2 {
   margin: 0 0 .6rem;
   font-size: 1.15rem;
 }
 
-/* Apparence de la barre de progression */
 .progression progress {
   width: 100%;
   height: 1rem;
 
-  /* Utilise la couleur orange du site */
   accent-color: var(--accent);
 }
 
-/* Texte sous la barre de progression */
 #panneau .progression p {
   text-align: center;
   margin: .4rem 0 0;
@@ -289,59 +275,45 @@ button:focus-visible {
   overflow-y: auto;
 }
 
-/* Fond qui recouvre l'ensemble de la page */
 .victoire-fond {
 
-  /* Fixe le fond sur toute la fenêtre */
   position: fixed;
   inset: 0;
 
-  /* Place la fenêtre devant la carte */
   z-index: 1000;
 
-  /* Centre la fenêtre de victoire */
   display: grid;
   place-items: center;
 
   padding: 1rem;
 
-  /* Assombrit la page derrière la fenêtre */
   background: rgba(35, 48, 31, .82);
 }
 
-/* Fenêtre centrale de victoire */
 .victoire-carte {
 
-  /* Largeur maximale de la fenêtre */
   width: min(100%, 480px);
 
-  /* Espacement intérieur */
   padding: 2rem;
 
-  /* Bordures arrondies */
   border-radius: 16px;
 
-  /* Utilise le fond du site */
   background: var(--fond);
 
-  /* Ajoute une ombre derrière la fenêtre */
   box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
 }
 
-/* Texte LES GRIMPOS - 100 % */
 .victoire-label {
   color: var(--accent-fonce);
   font-weight: bold;
   letter-spacing: .12em;
 }
 
-/* Titre Bravo, grimpeur ! */
 .victoire-carte h2 {
   font-size: 2rem;
   margin: .5rem 0;
 }
 
-/* Lien de retour à l'accueil */
 .victoire-carte a {
   display: block;
   margin-top: 1rem;
