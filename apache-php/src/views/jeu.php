@@ -36,71 +36,77 @@
 
     </header>
 
-    <div id="jeu">
+    <div id="plateau">
+    
+        <div id="jeu">
 
-        <!-- Panneau d'indications -->
-        <div id="panneau">
+            <!-- Panneau d'indications -->
+            <div id="panneau">
 
-            <!-- Barre de progression du joueur -->
-            <section class="progression">
+                <!-- Barre de progression du joueur -->
+                <section class="progression">
 
-                <h2>Progression</h2>
+                    <h2>Progression</h2>
 
-                <!-- value : nombre d'objets récupérés -->
-                <!-- max : nombre total d'objets à récupérer -->
-                <progress
-                    :value="carnet_de_grimpe.length"
-                    :max="total_objets || 1"
-                    aria-label="Progression du jeu">
-                </progress>
+                    <!-- value : nombre d'objets récupérés -->
+                    <!-- max : nombre total d'objets à récupérer -->
+                    <progress
+                        :value="carnet_de_grimpe.length"
+                        :max="total_objets || 1"
+                        aria-label="Progression du jeu">
+                    </progress>
 
-                <!-- Affichage du nombre d'objets et du pourcentage -->
-                <p aria-live="polite">
-                    {{ carnet_de_grimpe.length }} /
-                    {{ total_objets }} objets ·
-                    {{ progression }} %
-                </p>
+                    <!-- Affichage du nombre d'objets et du pourcentage -->
+                    <p aria-live="polite">
+                        {{ carnet_de_grimpe.length }} /
+                        {{ total_objets }} objets ·
+                        {{ progression }} %
+                    </p>
 
-            </section>
+                </section>
 
-            <!-- Masquer les indications en cas de victoire -->
-            <div id="indications" v-if="!victoire">
+                <!-- Masquer les indications en cas de victoire -->
+                <div id="indications" v-if="!victoire">
 
-                <h2>Indications</h2>
+                    <h2>Indications</h2>
 
-                <div v-if="indication">
-                    <h3>{{ indication.titre }}</h3>
-                    <p>{{ indication.enigme }}</p>
-                    <p>{{ indication.indice }}</p>
+                    <div v-if="indication">
+                        <h3>{{ indication.titre }}</h3>
+                        <p>{{ indication.enigme }}</p>
+                        <p>{{ indication.indice }}</p>
+                    </div>
+
+                    <p v-else>Aucune indication</p>
+
+                    <form v-if="afficher_code"
+                        class="saisie-code"
+                        @submit.prevent="verifierCode(6)">
+
+                        <h3>Entrer le code de la carte bleue :</h3>
+
+                        <input type="password"
+                            name="password"
+                            v-model="code"
+                            maxlength="4">
+
+                        <button>Valider</button>
+
+                    </form>
+
                 </div>
 
-                <p v-else>Aucune indication</p>
-
-                <form v-if="afficher_code"
-                      class="saisie-code"
-                      @submit.prevent="verifierCode(6)">
-
-                    <h3>Entrer le code de la carte bleue :</h3>
-
-                    <input type="password"
-                           name="password"
-                           v-model="code"
-                           maxlength="4">
-
-                    <button>Valider</button>
-
-                </form>
+                <!-- Case de triche -->
+                <label>Triche <input type="checkbox" v-model="triche" @change="basculerTriche"></label>
 
             </div>
 
-            <!-- Case de triche -->
-            <label>Triche <input type="checkbox" v-model="triche" @change="basculerTriche"></label>
+            <!-- Carte -->
+            <div id="map"></div>
 
             <!-- Carnet de grimpe -->
             <div id="carnet_de_grimpe">
 
                 <h2>Carnet de grimpe</h2>
-
                 <p v-if="carnet_de_grimpe.length == 0">
                     Aucun spot découvert pour le moment.
                 </p>
@@ -108,59 +114,83 @@
                 <ul>
 
                     <li v-for="objet in carnet_de_grimpe">
-
-                        <!-- CORRECTION : chemin des images -->
-                        <!-- Le dossier s'appelle img et non images -->
-                        <img :src="'/assets/img/' + objet.photo"
-                             width="40">
-
-                        {{ objet.nom }}
-
+                        <!-- <img :src="'/assets/img/' + objet.photo"
+                                width="40"> -->
+                        {{ objet.nom }} - {{ objet.cotation }}
                     </li>
 
                 </ul>
 
             </div>
 
-        </div>
+            <!-- Illustrations -->
+            <div id="illustration">
+                <!-- afficher le dernier spot découvert -->
+                <img v-if="cur_spot.illustration != ''" :src="'/assets/img/' + cur_spot.illustration" alt="Dernier spot découvert">
+                <p>{{ cur_spot.nom }}</p>
+                <p>{{ cur_spot.description }}</p>
+                <p>{{ cur_spot.departement }}</p>
+            </div>
+            <!-- Illustrations -->
+            <div id="illustration">
 
-        <!-- Carte -->
-        <div id="map"></div>
+                <!-- Image du dernier spot découvert -->
+                <img v-if="cur_spot.illustration != ''"
+                    :src="'/assets/img/' + cur_spot.illustration"
+                    alt="Dernier spot découvert">
 
-        <!-- AJOUT : écran de victoire -->
-        <!-- Il apparaît uniquement lorsque victoire vaut true -->
-        <div v-if="victoire"
-             class="victoire-fond"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="titre-victoire">
+                <!-- Informations du spot -->
+                <div id="infos_illustration">
 
-            <!-- Fenêtre centrale de victoire -->
-            <section class="victoire-carte">
+                    <h2 v-if="cur_spot.nom != ''">{{ cur_spot.nom }}</h2>
 
-                <p class="victoire-label">
-                    LES GRIMPOS · 100 %
-                </p>
+                    <p v-if="cur_spot.description != ''">{{ cur_spot.description }}</p>
 
-                <h2 id="titre-victoire">
-                    Bravo, grimpeur !
-                </h2>
+                    <p v-if="cur_spot.departement != ''">📍 {{ cur_spot.departement }}</p>
 
-                <p>
-                    Tu as terminé ton aventure et récupéré
-                    les {{ total_objets }} objets du parcours.
-                </p>
+                    <p v-if="cur_spot.nom == ''">Aucun spot découvert pour le moment.</p>
+                </div>
+            </div>
+            
 
-                <!-- Bouton permettant de recommencer le jeu -->
-                <button type="button"
-                        onclick="window.location.reload()">
-                    Rejouer
-                </button>
+            
 
-                <!-- Lien permettant de retourner à l'accueil -->
-                <a href="/">Retour à l’accueil</a>
+            <!-- Ecran de victoire -->
+            <!-- Il apparaît uniquement lorsque victoire vaut true -->
+            <div v-if="victoire"
+                class="victoire-fond"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="titre-victoire">
 
-            </section>
+                <!-- Fenêtre centrale de victoire -->
+                <section class="victoire-carte">
+
+                    <p class="victoire-label">
+                        LES GRIMPOS · 100 %
+                    </p>
+
+                    <h2 id="titre-victoire">
+                        Bravo, grimpeur !
+                    </h2>
+
+                    <p>
+                        Tu as terminé ton aventure et récupéré
+                        les {{ total_objets }} objets du parcours.
+                    </p>
+
+                    <!-- Bouton permettant de recommencer le jeu -->
+                    <button type="button"
+                            onclick="window.location.reload()">
+                        Rejouer
+                    </button>
+
+                    <!-- Lien permettant de retourner à l'accueil -->
+                    <a href="/">Retour à l’accueil</a>
+
+                </section>
+
+            </div>
 
         </div>
 

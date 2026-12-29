@@ -2,6 +2,8 @@
 
 :root {
   --fond: #e9ecdf;
+  --fond-clair:  #f4f5ef;   /* plus claire (clarté 95 %) */
+  --fond-fonce:  #d3d9bf;   /* plus foncée (clarté 80 %) */
   --texte: #23301f;
   --accent: #d1581f;
   --accent-fonce: #a8430f;
@@ -11,21 +13,22 @@
   box-sizing: border-box;
 }
 
-/* Centre le contenu au milieu de l'écran */
 body {
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  padding: 1.5rem;
+  justify-content: flex-start;   /* le contenu commence en haut */
+  gap: 0;                        /* pas d'espace entre barre et jeu */
+  padding: 0;                    
   background: var(--fond);
   color: var(--texte);
   font-family: "Trebuchet MS", Verdana, sans-serif;
   text-align: center;
+  height: 100dvh
 }
+
 
 h1 {
   margin: 0;
@@ -67,19 +70,111 @@ button:focus-visible {
 }
 
 /* Plateau */
-#jeu {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  height: 500px;
+/* Parent N*/
+#plateau {
+  width: 100%;              /* le body centre ses enfants : sans ça, #plateau se réduit à son contenu */
+  flex: 1; min-height: 0;
 }
 
-/* CARNET DE GRIMPE */
+/* Enfant N */
+#jeu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
+  grid-template-rows: 500px 300px;          /* carte : 500px, illustration : 300px */
+  grid-template-areas:
+    "panneau map carnet"
+    "panneau illustration carnet";
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  height: 100%;
+  grid-template-rows: 1fr 300px;
+}
+
+/* Illustration du dernier spot découvert */
+#illustration {
+  grid-area: illustration;
+
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+
+  padding: 1rem;
+
+  background: var(--fond-clair);
+  border: 2px solid var(--fond-fonce);
+  border-radius: 12px;
+}
+
+/* Image du spot */
+#illustration img {
+  width: 40%;
+  height: 100%;
+
+  object-fit: cover;
+
+  border-radius: 8px;
+}
+
+/* Informations du spot */
+#infos_illustration {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Nom du spot */
+#infos_illustration h2 {
+  margin-top: 0;
+  color: var(--accent-fonce);
+}
+
+/* Description */
+#infos_illustration p {
+  line-height: 1.5;
+  text-align: justify;
+}
+
+/* Enfants N-1*/
 #panneau {
   flex: 1;
   background-color: #fff;
   display: flex;
   flex-direction: column;
+  grid-area: panneau;
+}
+
+#map {
+  flex: 5;
+  background-color: #fff;
+  grid-area: map;
+}
+
+#carnet_de_grimpe {
+  flex: 1;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-width: 0;
+  grid-area: carnet;
+}
+
+/* Petits enfants */
+#jeu > * {
+  border-radius: 12px;
+  overflow: hidden;      /* coupe le contenu qui dépasse des coins arrondis */
+}
+
+#carnet_de_grimpe > * {
+  margin: 5%;            
+}
+
+#panneau > * {
+  margin: 5%;            
 }
 
 #indications {
@@ -88,20 +183,6 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 5%;
-}
-
-#carnet_de_grimpe {
-  flex: 2;
-  background-color: #fff;
-  display: flex;
-  flex-direction: column;
-  padding: 5%;
-}
-
-/* MAP */
-#map {
-  flex: 5;
-  background-color: #fff;
 }
 
 #panneau p {
@@ -115,30 +196,39 @@ button:focus-visible {
   font-weight: bold;
 }
 
+#illustration img {
+  display: block;
+  height: 100%;             /* toute la hauteur du parent */
+  width: auto;              /* la largeur se calcule d'après le ratio de la photo */
+  max-width: 100%;          /* ne dépasse jamais la largeur du bloc */
+  object-fit: contain;      /* si max-width coupe la largeur, la photo reste entière */
+}
+
 /* SAISIE DU CODE */
 .saisie-code {
   margin-top: 1rem;
-  padding: 1rem;
+  padding: .75rem;                    /* moins de marge interne */
   background: var(--fond);
   border-left: 5px solid var(--accent);
   border-radius: 8px;
   text-align: center;
+  min-width: 0;                       /* autorise l'encart à rétrécir */
 }
 
 .saisie-code h3 {
-  margin: 0 0 .75rem;
-  font-size: 1rem;
+  margin: 0 0 .5rem;
+  font-size: .9rem;
   color: var(--texte);
 }
 
 .saisie-code input {
-  width: 100%;
-  max-width: 10rem;
-  padding: .6rem;
+  width: 100%;                        /* suit la largeur de l'encart */
+  min-width: 0;
+  padding: .4rem;
   font: inherit;
-  font-size: 1.5rem;
+  font-size: 1.1rem;                  /* plus petit */
   text-align: center;
-  letter-spacing: .5rem;
+  letter-spacing: .3rem;              /* chiffres moins espacés */
   color: var(--texte);
   background: #fff;
   border: 2px solid var(--texte);
@@ -155,9 +245,16 @@ button:focus-visible {
   box-shadow: 0 0 0 3px rgba(209, 88, 31, 0.3);
 }
 
+.saisie-code button {
+  width: 100%;
+  margin-top: .5rem;
+  padding: .5rem;
+  font-size: 1rem;
+}
+
 
 /* ======================================== */
-/* AJOUT : BARRE DE PROGRESSION             */
+/* BARRE DE PROGRESSION             */
 /* ======================================== */
 
 /* Conteneur de la barre de progression */
@@ -187,18 +284,10 @@ button:focus-visible {
   margin: .4rem 0 0;
   font-size: .9rem;
 }
-
-/* MODIFICATION : permettre de défiler dans le panneau
-   si le contenu dépasse la hauteur disponible */
 #panneau {
   min-width: 0;
   overflow-y: auto;
 }
-
-
-/* ======================================== */
-/* AJOUT : ÉCRAN DE VICTOIRE                */
-/* ======================================== */
 
 /* Fond qui recouvre l'ensemble de la page */
 .victoire-fond {
@@ -258,3 +347,4 @@ button:focus-visible {
   margin-top: 1rem;
   color: var(--texte);
 }
+

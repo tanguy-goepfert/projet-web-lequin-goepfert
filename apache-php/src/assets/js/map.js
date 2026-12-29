@@ -19,11 +19,8 @@ Vue.createApp({
             afficher_code: false,
             code: null,
             carnet_de_grimpe: [],
-            inventaire: [],
             triche: false,
-
-            // Nombre total d'objets à récupérer
-            // La carte bleue ne compte pas dans la progression
+            cur_spot : { nom: '', illustration: '', description: '', departement: '' },
             total_objets: 0,
         };
     },
@@ -112,7 +109,6 @@ Vue.createApp({
                 .then(response => response.json())
                 .then(objects => {
 
-                    // AJOUT : compter les objets nécessaires à la victoire
                     // Les objets de type "code" ne sont pas comptabilisés
                     this.total_objets = objects.filter(object =>
                         ['recuperable', 'bloque_objet', 'bloque_code']
@@ -135,6 +131,9 @@ Vue.createApp({
                             indice: object.indice,
                             id_suivant: object.id_suivant,
                             code: object.code,
+                            cotation: object.cotation,
+                            description: object.description,
+                            departement: object.departement,
                         });
 
                         console.log(feature.get('id_bloque'));
@@ -152,7 +151,6 @@ Vue.createApp({
                         this.couche_objets.addFeature(feature);
                     });
 
-                    // MODIFICATION : vérifier que la liste contient
                     // au moins un objet avant d'afficher les indications
                     if (objects.length > 0) {
                         this.afficheIndications(objects[0].id);
@@ -163,8 +161,7 @@ Vue.createApp({
         // Affiche indications
         afficheIndications(id) {
 
-            // AJOUT : si le jeu est terminé, il n'y a plus
-            // besoin d'afficher de nouvelles indications
+            // Si le jeu est terminé, il n'y a plus besoin d'afficher de nouvelles indications
             if (this.victoire || !id) {
                 this.indication = null;
                 this.afficher_code = false;
@@ -175,8 +172,7 @@ Vue.createApp({
                 .then(response => response.json())
                 .then(object => {
 
-                    // MODIFICATION : afficher les indications
-                    // uniquement si le jeu n'est pas terminé
+                    // Afficher les indications uniquement si le jeu n'est pas terminé
                     if (!this.victoire) {
                         this.indication = object;
                     }
@@ -196,15 +192,13 @@ Vue.createApp({
         // Action au clic sur un objet
         recuperer(feature) {
 
-            // AJOUT : empêcher de récupérer des objets
-            // lorsque le jeu est terminé
+            // Empêcher de récupérer des objets lorsque le jeu est terminé
             if (this.victoire) return;
 
             console.log('Récuperer :', feature);
 
             var id = feature.get('id_bloque');
 
-            // CORRECTION PRÉCÉDENTE :
             // Vérifier le type de l'objet avant de le récupérer
             if (feature.get('type_objet') == 'recuperable' ||
                 (feature.get('type_objet') == 'bloque_objet' &&
@@ -217,13 +211,19 @@ Vue.createApp({
                 this.carnet_de_grimpe.push({
                     id: feature.get('id'),
                     nom: feature.get('nom'),
-                    photo: feature.get('photo'),
+                    cotation: feature.get('cotation'),
                 });
 
-                // 2. On retire l'objet de la carte
+                // 2. On l'affiche dans illustration
+                this.cur_spot.illustration = feature.get('photo')
+                this.cur_spot.description = feature.get('description')
+                this.cur_spot.nom = feature.get('nom')
+                this.cur_spot.departement = feature.get('departement')
+
+                // 3. On retire l'objet de la carte
                 this.couche_objets.removeFeature(feature);
 
-                // 3. On actualise le panneau indications
+                // 4. On actualise le panneau indications
                 this.afficheIndications(feature.get('id_suivant'));
 
             // Si l'objet est bloqué par un code
@@ -231,15 +231,12 @@ Vue.createApp({
 
                 alert(feature.get('indice_bloque'));
 
-                console.log('cet objet est bloqué par un code');
-
                 // On propose la saisie d'un code
                 this.afficher_code = true;
 
             // Si c'est un objet qui affiche un code
             } else if (feature.get('type_objet') == 'code') {
 
-                // CORRECTION PRÉCÉDENTE :
                 // Vérifier que l'objet nécessaire a été récupéré
                 if (id && !this.debloquerObjet(feature)) {
                     alert(feature.get('indice_bloque'));
@@ -260,8 +257,7 @@ Vue.createApp({
         // Vérifier code
         verifierCode(id) {
 
-            // AJOUT : empêcher la validation d'un code
-            // lorsque le jeu est terminé
+            // Empêcher la validation d'un code lorsque le jeu est terminé
             if (this.victoire) return;
 
             console.log("Vérifier code");
@@ -281,7 +277,6 @@ Vue.createApp({
 
                         console.log("Bon code");
 
-                        // CORRECTION PRÉCÉDENTE :
                         // Récupérer le van et non la carte bleue
                         var feature = this.getFeature(2);
 
@@ -300,7 +295,6 @@ Vue.createApp({
                         // On le supprime de la carte
                         this.couche_objets.removeFeature(feature);
 
-                        // CORRECTION PRÉCÉDENTE :
                         // Masquer et réinitialiser le formulaire
                         this.afficher_code = false;
                         this.code = null;
@@ -331,4 +325,4 @@ Vue.createApp({
             this.couche_carte_chaleur.setVisible(this.triche);
         },
     },
-}).mount('#jeu');
+}).mount('#plateau');
