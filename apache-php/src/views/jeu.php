@@ -26,7 +26,6 @@
 
         <a href="/" class="marque">Les Grimpos</a>
 
-        <!-- MODIFICATION : rendre le bouton Recommencer fonctionnel -->
         <!-- Le rechargement de la page réinitialise la partie -->
         <button id="reset"
                 class="secondaire"
@@ -42,7 +41,7 @@
         <!-- Panneau d'indications -->
         <div id="panneau">
 
-            <!-- AJOUT : barre de progression du joueur -->
+            <!-- Barre de progression du joueur -->
             <section class="progression">
 
                 <h2>Progression</h2>
@@ -64,19 +63,15 @@
 
             </section>
 
-            <!-- MODIFICATION : masquer les indications en cas de victoire -->
+            <!-- Masquer les indications en cas de victoire -->
             <div id="indications" v-if="!victoire">
 
                 <h2>Indications</h2>
 
                 <div v-if="indication">
-
                     <h3>{{ indication.titre }}</h3>
-
                     <p>{{ indication.enigme }}</p>
-
                     <p>{{ indication.indice }}</p>
-
                 </div>
 
                 <p v-else>Aucune indication</p>
@@ -97,6 +92,9 @@
                 </form>
 
             </div>
+
+            <!-- Case de triche -->
+            <label>Triche <input type="checkbox" v-model="triche" @change="basculerTriche"></label>
 
             <!-- Carnet de grimpe -->
             <div id="carnet_de_grimpe">

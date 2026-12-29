@@ -20,14 +20,15 @@ Vue.createApp({
             code: null,
             carnet_de_grimpe: [],
             inventaire: [],
+            triche: false,
 
-            // AJOUT : nombre total d'objets à récupérer
+            // Nombre total d'objets à récupérer
             // La carte bleue ne compte pas dans la progression
             total_objets: 0,
         };
     },
 
-    // AJOUT : calcul automatique de la progression et de la victoire
+    // Calcul automatique de la progression et de la victoire
     computed: {
 
         // Calcule le pourcentage d'objets récupérés
@@ -88,6 +89,17 @@ Vue.createApp({
                 return true;
             });
         });
+
+        // Triche
+        this.couche_carte_chaleur = new ol.layer.Tile({
+            source: new ol.source.TileWMS({
+                url: 'http://localhost:8080/geoserver/wms',
+                params: { 'LAYERS': 'projet_web_tanguy_nico:objects', 'TILED': true },
+            }),
+            visible: false,           // cachée au démarrage
+        });
+        this.map.addLayer(this.couche_carte_chaleur);
+        console.log("la carte de chameur a été ajoutée")
     },
 
     // Methodes
@@ -311,6 +323,12 @@ Vue.createApp({
             return this.couche_objets.getFeatures().find(feature =>
                 String(feature.get('id')) === String(id)
             );
+        },
+
+        // Basculer en mode triche
+        basculerTriche() {
+            console.log("Triche en cours")
+            this.couche_carte_chaleur.setVisible(this.triche);
         },
     },
 }).mount('#jeu');
