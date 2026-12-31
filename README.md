@@ -97,7 +97,7 @@ La récupération des cinq objets du carnet déclenche l’écran de victoire.
 
 ## État actuel et éléments à finaliser
 
-Le chargement initial de tous les objets est à remplacer par un chargement progressif des marqueurs selon les dépendances. Le champ `depart` existe mais n’est pas exploité pour filtrer les objets. La sélection de l’objet dans l’inventaire et les appels API associés aux déblocages restent à compléter. Le score, le pseudo, leur sauvegarde en base et le classement sur l’accueil ne sont pas encore implémentés. La méthode de calcul du score reste donc à définir.
+Le chargement initial de tous les objets est à remplacer par un chargement progressif des marqueurs selon les dépendances. Le champ `depart` existe mais n’est pas exploité pour filtrer les objets. La sélection de l’objet dans l’inventaire et les appels API associés aux déblocages restent à compléter. Le score, le pseudo, leur sauvegarde en base et le classement sur l’accueil sont implémentés (voir Calcul du score).
 
 Avant le rendu, exporter la configuration GeoServer et la base :
 
@@ -107,3 +107,10 @@ docker compose exec -T db pg_dump --inserts -U postgres -d mydb > db/backup.sql
 ```
 
 Pour le dump, utiliser un terminal Bash ou une redirection préservant l’encodage du SQL. Le script `jeu.sql` fournit déjà les données initiales du jeu.
+
+
+## Calcul du score
+
+Le joueur commence avec 1000 points. Chaque seconde écoulée retire un point, chaque activation du mode triche retire 50 points et chaque code incorrect retire 10 points. Le score est arrêté à la victoire et ne peut pas être négatif. Ce calcul récompense la rapidité et la résolution autonome des énigmes. Le pseudo et le score sont enregistrés dans PostgreSQL via `POST /api/scores`. La page d’accueil affiche les dix meilleurs scores, du plus élevé au plus faible. Le calcul est réalisé côté client et ne constitue pas un dispositif anti-triche sécurisé.
+
+Pour une base existante, exécuter `Get-Content -Raw db/scores.sql | docker compose exec -T db psql -U postgres -d mydb` dans PowerShell.

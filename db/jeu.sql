@@ -37,3 +37,10 @@ INSERT INTO objects (id, nom, region, departement, cotation, titre, enigme, indi
 
 
 select * from objects
+
+CREATE TABLE IF NOT EXISTS scores (
+    id SERIAL PRIMARY KEY,
+    pseudo VARCHAR(30) NOT NULL,
+    score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 1000),
+    date_partie TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

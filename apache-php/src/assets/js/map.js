@@ -22,6 +22,14 @@ Vue.createApp({
             triche: false,
             cur_spot : { nom: '', illustration: '', description: '', departement: '' },
             total_objets: 0,
+            pseudo: '',
+            debut_partie: null,
+            utilisations_triche: 0,
+            erreurs_code: 0,
+            score_final: 0,
+            score_enregistre: false,
+            enregistrement: false,
+            message_score: '', 
         };
     },
 
@@ -43,6 +51,15 @@ Vue.createApp({
         victoire() {
             return this.total_objets > 0 &&
                 this.carnet_de_grimpe.length === this.total_objets;
+        },
+    },
+
+    watch: {
+        victoire(gagne) {
+            if (gagne) {
+                const secondes = Math.floor((Date.now() - this.debut_partie) / 1000);
+                this.score_final = Math.max(0, 1000 - secondes - 50 * this.utilisations_triche - 10 * this.erreurs_code);
+            }
         },
     },
 
@@ -153,6 +170,7 @@ Vue.createApp({
 
                     // au moins un objet avant d'afficher les indications
                     if (objects.length > 0) {
+                        this.debut_partie = Date.now();
                         this.afficheIndications(objects[0].id);
                     }
                 });
@@ -306,6 +324,7 @@ Vue.createApp({
 
                     } else {
 
+                        this.erreurs_code++;
                         alert("Le code n'est pas bon.");
                     }
                 });
@@ -320,7 +339,30 @@ Vue.createApp({
         },
 
         // Basculer en mode triche
+        async enregistrerScore() {
+            if (!this.victoire || this.score_enregistre || this.enregistrement) return;
+            const pseudo = this.pseudo.trim();
+            if (!pseudo) return;
+            this.enregistrement = true;
+            this.message_score = '';
+            try {
+                const reponse = await fetch('/api/scores', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({pseudo: pseudo, score: this.score_final}),
+                });
+                if (!reponse.ok) throw new Error('Erreur');
+                this.score_enregistre = true;
+                this.message_score = 'Score enregistré !';
+            } catch (erreur) {
+                this.message_score = 'Impossible d’enregistrer le score. Réessaie.';
+            } finally {
+                this.enregistrement = false;
+            }
+        },
+
         basculerTriche() {
+            if (this.triche) this.utilisations_triche++;
             console.log("Triche en cours")
             this.couche_carte_chaleur.setVisible(this.triche);
         },

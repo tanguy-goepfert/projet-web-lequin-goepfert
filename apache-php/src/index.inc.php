@@ -5,7 +5,8 @@ declare(strict_types=1);
 require_once 'flight/Flight.php';
 
 Flight::route('/', function() {
-    Flight::render('accueil');
+    $scores = Flight::db()->query('SELECT pseudo, score FROM scores ORDER BY score DESC, date_partie ASC, id ASC LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
+    Flight::render('accueil', ['scores' => $scores]);
 });
 
 
@@ -57,6 +58,21 @@ Flight::route('/test-db', function () {
     $query = pg_query($link, $sql);
     $results = pg_fetch_all($query);
     Flight::json($results);
+});
+
+Flight::route('POST /api/scores', function() {
+    $data = json_decode(file_get_contents('php://input'), true);
+    $pseudo = is_array($data) && is_string($data['pseudo'] ?? null) ? trim($data['pseudo']) : '';
+    $score = is_array($data) ? ($data['score'] ?? null) : null;
+
+    if ($pseudo === '' || strlen($pseudo) > 30 || !is_int($score) || $score < 0 || $score > 1000) {
+        Flight::json(['erreur' => 'Pseudo ou score invalide'], 400);
+        return;
+    }
+
+    $stmt = Flight::db()->prepare('INSERT INTO scores (pseudo, score) VALUES (:pseudo, :score)');
+    $stmt->execute([':pseudo' => $pseudo, ':score' => $score]);
+    Flight::json(['succes' => true], 201);
 });
 
 Flight::start();

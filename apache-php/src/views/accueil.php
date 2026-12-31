@@ -13,5 +13,24 @@
     <form action="/jeu">
         <button>JOUER</button>
     </form>
+    <section>
+        <h2>Hall of Fame</h2>
+        <?php if (empty($scores)): ?>
+            <p>Aucun score enregistré.</p>
+        <?php else: ?>
+            <table>
+                <thead><tr><th>Rang</th><th>Pseudo</th><th>Score</th></tr></thead>
+                <tbody>
+                    <?php foreach ($scores as $i => $joueur): ?>
+                        <tr>
+                            <td><?= $i + 1 ?></td>
+                            <td><?= htmlspecialchars($joueur['pseudo'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= (int) $joueur['score'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+    </section>
 </body>
 </html>

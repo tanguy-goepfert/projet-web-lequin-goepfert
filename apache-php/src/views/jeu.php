@@ -156,6 +156,14 @@
                         les {{ total_objets }} objets du parcours.
                     </p>
 
+                    <p>Score : {{ score_final }} / 1000</p>
+                    <form v-if="!score_enregistre" @submit.prevent="enregistrerScore">
+                        <label for="pseudo">Ton pseudo</label>
+                        <input id="pseudo" v-model.trim="pseudo" maxlength="30" required>
+                        <button type="submit" :disabled="enregistrement">Enregistrer</button>
+                    </form>
+                    <p aria-live="polite">{{ message_score }}</p>
+
                     <button type="button"
                             onclick="window.location.reload()">
                         Rejouer
