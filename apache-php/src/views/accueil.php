@@ -9,7 +9,6 @@
 </head>
 <body>
     <h1>Les grimpos</h1>
-    <a href="" class="btn">Regarder la doc</a>
     <form action="/jeu">
         <button>JOUER</button>
     </form>
